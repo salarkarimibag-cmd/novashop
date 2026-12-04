@@ -2,6 +2,8 @@
 
 An online store front end built with Next.js, React and Tailwind CSS. It talks to a separate Express + MongoDB API: [novashop-backend](https://github.com/salarkarimibag-cmd/novashop-backend).
 
+**Live demo:** https://novashop-chi.vercel.app
+
 ![NovaShop home page](docs/screenshot.jpg)
 
 ## Features
