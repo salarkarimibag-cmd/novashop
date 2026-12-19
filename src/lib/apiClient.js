@@ -1,5 +1,6 @@
 "use client";
 
+import ApiError from "@/lib/ApiError";
 import useAuthStore from "@/store/authStore";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -45,7 +46,7 @@ async function apiClient(endpoint, options = {}) {
       window.location.href = "/login";
     }
 
-    throw new Error("نشست شما منقضی شده است");
+    throw new ApiError("نشست شما منقضی شده است", response.status);
   }
 
   const text = await response.text();
@@ -60,11 +61,14 @@ async function apiClient(endpoint, options = {}) {
     console.error("STATUS:", response.status);
     console.error("BODY:", text);
 
-    throw new Error("پاسخ سرور معتبر نیست. احتمالاً مسیر API اشتباه است");
+    throw new ApiError(
+      "پاسخ سرور معتبر نیست. احتمالاً مسیر API اشتباه است",
+      response.status,
+    );
   }
 
   if (!response.ok) {
-    throw new Error(data.message || "خطایی رخ داده است");
+    throw new ApiError(data.message || "خطایی رخ داده است", response.status);
   }
 
   return data;
