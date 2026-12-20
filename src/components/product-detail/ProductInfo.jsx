@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Star, Heart, ShoppingCart, Check } from "lucide-react";
 import { toast } from "sonner";
+import { notifyCartError } from "@/lib/loginRequired";
 import { useRouter } from "next/navigation";
 
 import useCartStore from "@/store/cartStore";
@@ -94,7 +95,7 @@ export default function ProductInfo({ product }) {
         description: product.title,
       });
     } catch (error) {
-      toast.error(error.message || "خطا در افزودن به سبد خرید");
+      notifyCartError(error, "خطا در افزودن به سبد خرید");
     }
   };
 

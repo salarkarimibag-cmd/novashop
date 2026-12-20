@@ -7,6 +7,7 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import LoginForm from "@/components/auth/LoginForm";
 import useAuthStore from "@/store/authStore";
 import authService from "@/services/authService";
+import { getRedirectPath } from "@/lib/loginRequired";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,7 +22,10 @@ export default function LoginPage() {
 
       toast.success("خوش آمدید");
 
-      router.push("/");
+      // کاربری که از پیام «اول وارد شوید» آمده، به صفحه‌ی محصولی برمی‌گردد
+      // که می‌خواست بخرد. پارامتر موقع ارسال فرم خوانده می‌شود، نه با
+      // useSearchParams، تا صفحه‌ی ورود به مرز Suspense نیاز نداشته باشد
+      router.push(getRedirectPath());
     } catch (error) {
       toast.error(error.message || "ورود ناموفق بود");
     }

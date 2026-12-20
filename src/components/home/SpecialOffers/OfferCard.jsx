@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaShoppingCart } from "react-icons/fa";
 import { toast } from "sonner";
+import { notifyCartError } from "@/lib/loginRequired";
 
 import useCartStore from "@/store/cartStore";
 import formatPrice from "@/lib/formatPrice";
@@ -34,7 +35,7 @@ export default function OfferCard({ product }) {
         description: product.title,
       });
     } catch (error) {
-      toast.error(error.message || "خطا در افزودن به سبد خرید");
+      notifyCartError(error, "خطا در افزودن به سبد خرید");
     }
   };
 

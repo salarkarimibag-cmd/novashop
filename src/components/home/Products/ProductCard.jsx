@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaHeart, FaShoppingCart, FaStar } from "react-icons/fa";
 import { toast } from "sonner";
+import { notifyCartError } from "@/lib/loginRequired";
 
 import Button from "@/components/ui/Button";
 
@@ -68,7 +69,7 @@ export default function ProductCard({ product }) {
         description: product.title,
       });
     } catch (error) {
-      toast.error(error.message || "خطا در افزودن به سبد خرید");
+      notifyCartError(error, "خطا در افزودن به سبد خرید");
     }
   };
 
