@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 const TOAST_ID = "login-required";
@@ -16,6 +16,27 @@ export class LoginRequiredError extends Error {
   }
 }
 
+// دکمه‌ی «ورود» داخل پیام. باید <button> باشد، نه <a>: sonner فشار دادن
+// اشاره‌گر روی هر چیزی جز BUTTON را شروع «کشیدن برای بستن» حساب می‌کند و
+// کلیکِ واقعی موس روی لینک هیچ‌وقت به آن نمی‌رسید. چون Toaster داخل درخت
+// layout رندر می‌شود، این کامپوننت به router نرم Next دسترسی دارد.
+function LoginAction({ href }) {
+  const router = useRouter();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        toast.dismiss(TOAST_ID);
+        router.push(href);
+      }}
+      className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+    >
+      ورود
+    </button>
+  );
+}
+
 export function promptLogin() {
   // مسیر فعلی همراه کاربر می‌رود تا بعد از ورود به همین صفحه برگردد
   const current = window.location.pathname + window.location.search;
@@ -25,17 +46,7 @@ export function promptLogin() {
     id: TOAST_ID,
     description: "بعد از ورود به همین صفحه برمی‌گردید و می‌توانید خریدتان را ادامه دهید.",
     duration: 8000,
-    // Link به‌جای دکمه با onClick: این فایل کامپوننت نیست و useRouter
-    // ندارد، و Link ناوبری نرم Next را بدون ریلود کامل صفحه انجام می‌دهد
-    action: (
-      <Link
-        href={`/login?redirect=${encodeURIComponent(current)}`}
-        onClick={() => toast.dismiss(TOAST_ID)}
-        className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-      >
-        ورود
-      </Link>
-    ),
+    action: <LoginAction href={`/login?redirect=${encodeURIComponent(current)}`} />,
   });
 }
 
