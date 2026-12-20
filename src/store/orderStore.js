@@ -96,6 +96,26 @@ const useOrderStore = create(
         }
       },
 
+      // لغو سفارش. سفارشِ برگشته از سرور (با status: "cancelled") هم جای
+      // currentOrder را می‌گیرد و هم جای نسخه‌ی قدیمی‌اش در لیست، تا صفحه‌ی
+      // جزئیات و لیست سفارش‌ها بدون درخواست دوباره، وضعیت تازه را نشان دهند
+      cancelOrder: async (id) => {
+        const response = await orderService.cancelOrder(id);
+
+        const order = response.data;
+
+        if (!order?._id) {
+          throw new Error("اطلاعات سفارش معتبر نیست");
+        }
+
+        set((state) => ({
+          currentOrder: order,
+          orders: state.orders.map((item) => (item._id === order._id ? order : item)),
+        }));
+
+        return order;
+      },
+
       clearCurrentOrder: () => {
         set({
           currentOrder: null,

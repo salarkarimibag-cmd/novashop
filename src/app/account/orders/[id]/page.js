@@ -2,12 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 import useOrderStore from "@/store/orderStore";
 import OrderTimeline from "@/components/account/orders/OrderTimeline";
 import OrderStatus from "@/components/account/orders/OrderStatus";
-import { ORDER_STATUS } from "@/constants/orderStatus";
+import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { CANCELLABLE_STATUSES, ORDER_STATUS } from "@/constants/orderStatus";
 import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
 
@@ -17,6 +20,29 @@ export default function OrderDetailPage() {
   const order = useOrderStore((state) => state.currentOrder);
 
   const fetchOrderById = useOrderStore((state) => state.fetchOrderById);
+
+  const cancelOrder = useOrderStore((state) => state.cancelOrder);
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const [cancelling, setCancelling] = useState(false);
+
+  const handleCancel = async () => {
+    try {
+      setCancelling(true);
+
+      await cancelOrder(id);
+
+      toast.success("سفارش لغو شد");
+
+      setConfirmOpen(false);
+    } catch (error) {
+      // مثلاً سفارش در همین فاصله ارسال شده باشد؛ پیام دقیق از بک‌اند می‌آید
+      toast.error(error.message || "لغو سفارش انجام نشد");
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     if (id) {
@@ -238,6 +264,17 @@ export default function OrderDetailPage() {
               </div>
 
               <OrderStatus order={order} />
+
+              {/* همان شرطی که بک‌اند اعمال می‌کند؛ بعد از ارسال، دکمه دیده نمی‌شود */}
+              {CANCELLABLE_STATUSES.includes(status) && (
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmOpen(true)}
+                  className="mt-5 w-full text-red-600 dark:text-red-400"
+                >
+                  لغو سفارش
+                </Button>
+              )}
             </div>
 
             <div
@@ -312,6 +349,19 @@ export default function OrderDetailPage() {
           بازگشت به سفارش‌ها
         </Link>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="لغو سفارش"
+        description="سفارش لغو می‌شود و کالاها به انبار برمی‌گردند. این عمل قابل بازگشت نیست."
+        confirmText="لغو سفارش"
+        cancelText="منصرف شدم"
+        loadingText="در حال لغو..."
+        loading={cancelling}
+        onConfirm={handleCancel}
+        // تا پاسخ سرور نرسیده، بستن دیالوگ (Escape یا کلیک بیرون) نتیجه را پنهان می‌کرد
+        onCancel={() => !cancelling && setConfirmOpen(false)}
+      />
     </main>
   );
 }

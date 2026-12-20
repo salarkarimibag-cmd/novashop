@@ -24,13 +24,24 @@ function stepLabelClass(completed) {
 }
 
 export default function OrderTimeline({ status }) {
+  // سفارش لغوشده در هیچ مرحله‌ای نیست؛ تایم‌لاینِ نیمه‌کاره نشان دادن
+  // این حس را می‌دهد که سفارش هنوز در جریان است
+  if (status === "cancelled") {
+    return (
+      <p className="mt-6 rounded-xl bg-red-50 p-3 text-center text-sm font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-400">
+        این سفارش لغو شده و موجودی کالاها به انبار برگشته است.
+      </p>
+    );
+  }
+
   const currentStep = ORDER_STATUS[status]?.step || 1;
 
-  const steps = Object.entries(ORDER_STATUS);
+  // cancelled مرحله نیست (step: null) و نباید دایره‌ای در تایم‌لاین بگیرد
+  const steps = Object.entries(ORDER_STATUS).filter(([, item]) => item.step);
 
   return (
     <div className="mt-6">
-      {/* موبایل: تایم‌لاین عمودی، چون کنار هم چیدن ۵ مرحله روی صفحه‌های
+      {/* موبایل: تایم‌لاین عمودی، چون کنار هم چیدن مراحل روی صفحه‌های
           باریک باعث هم‌پوشانی لیبل‌ها می‌شد */}
       <div className="relative flex flex-col gap-6 md:hidden">
         <div className="absolute top-5 right-5 bottom-5 w-1 bg-gray-200 dark:bg-gray-700" />

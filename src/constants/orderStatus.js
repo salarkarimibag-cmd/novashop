@@ -1,3 +1,8 @@
+// کلیدها دقیقاً همان مقادیر enum فیلد status در order.model.js بک‌اند‌اند
+// (pending، processing، shipped، delivered، cancelled). کلیدی که بک‌اند
+// هرگز برنمی‌گرداند (مثل paid قبلی — وضعیت پرداخت فیلد جدای paymentStatus
+// است) فقط یک مرحله‌ی همیشه‌خالی در تایم‌لاین می‌سازد، و وضعیتی که اینجا
+// نباشد روی صفحه «نامشخص» نشان داده می‌شود.
 export const ORDER_STATUS = {
   pending: {
     title: "ثبت سفارش",
@@ -5,27 +10,32 @@ export const ORDER_STATUS = {
     color: "yellow",
   },
 
-  paid: {
-    title: "پرداخت موفق",
-    step: 2,
-    color: "blue",
-  },
-
-  preparing: {
+  processing: {
     title: "آماده‌سازی کالا",
-    step: 3,
+    step: 2,
     color: "indigo",
   },
 
   shipped: {
     title: "ارسال شده",
-    step: 4,
+    step: 3,
     color: "purple",
   },
 
   delivered: {
     title: "تحویل داده شد",
-    step: 5,
+    step: 4,
     color: "green",
   },
+
+  // مرحله‌ای از تایم‌لاین نیست (step ندارد)، یک پایان جایگزین است
+  cancelled: {
+    title: "لغو شده",
+    step: null,
+    color: "red",
+  },
 };
+
+// همان CANCELLABLE_STATUSES در order.repository.js بک‌اند: بعد از ارسال،
+// لغو دیگر معنا ندارد. دکمه‌ی لغو فقط برای این وضعیت‌ها نشان داده می‌شود.
+export const CANCELLABLE_STATUSES = ["pending", "processing"];
