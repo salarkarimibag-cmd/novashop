@@ -61,7 +61,7 @@ export default function OrderSummary() {
       const order = await createOrder({
         addressId: selectedAddress._id,
 
-        paymentMethod: paymentMethod || "online",
+        paymentMethod: paymentMethod || "cash",
       });
 
       // سرور سبد را هنگام ساخت سفارش خالی کرده (claimForOrder)، پس اینجا
