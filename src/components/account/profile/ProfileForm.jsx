@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import toSessionUser from "@/lib/toSessionUser";
 import useAuthStore from "@/store/authStore";
 import profileService from "@/services/profileService";
 
@@ -25,8 +26,10 @@ export default function ProfileForm() {
       try {
         const user = await profileService.updateProfile(values);
 
-        // منبع حقیقت، پاسخ سرور است نه چیزی که فرستادیم
-        updateUser(user);
+        // منبع حقیقت، پاسخ سرور است نه چیزی که فرستادیم. پاسخ کل سند
+        // کاربر است (_id، isActive، تاریخ‌ها و ...)؛ فقط فیلدهای نشست
+        // در store می‌رود تا شکل کاربر با بعد از ورود یکی بماند
+        updateUser(toSessionUser(user));
 
         toast.success("اطلاعات پروفایل با موفقیت بروزرسانی شد");
       } catch (error) {

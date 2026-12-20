@@ -1,4 +1,5 @@
 import apiClient from "@/lib/apiClient";
+import toSessionUser from "@/lib/toSessionUser";
 
 // این بک‌اند بعضی پاسخ‌ها را داخل data می‌پیچد و بعضی را مستقیم می‌دهد؛
 // نرمال‌سازی همین‌جا انجام می‌شود تا بقیه‌ی برنامه یک شکل ثابت ببیند
@@ -12,7 +13,7 @@ function toSession(response) {
   const payload = unwrap(response);
 
   const session = {
-    user: payload?.user ?? null,
+    user: toSessionUser(payload?.user),
     token: payload?.token ?? null,
   };
 
@@ -53,7 +54,9 @@ const authService = {
       }),
     );
 
-    return payload?.user ?? payload;
+    // پروفایل _id برمی‌گرداند نه id؛ بدون نرمال‌سازی، بعد از هر رفرش
+    // user.id گم می‌شد
+    return toSessionUser(payload?.user ?? payload);
   },
 
   async logout() {
