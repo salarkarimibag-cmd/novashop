@@ -5,22 +5,29 @@ import { toast } from "sonner";
 
 import AuthLayout from "@/components/auth/AuthLayout";
 import RegisterForm from "@/components/auth/RegisterForm";
+import useAuthStore from "@/store/authStore";
 import authService from "@/services/authService";
 
 export default function RegisterPage() {
   const router = useRouter();
 
+  const login = useAuthStore((state) => state.login);
+
   const handleRegister = async (values) => {
     try {
-      await authService.register({
+      const session = await authService.register({
         name: values.fullName,
         phone: values.phone,
         password: values.password,
       });
 
-      toast.success("ثبت‌نام با موفقیت انجام شد");
+      // همان مسیر صفحه‌ی ورود: نشست ذخیره می‌شود و AuthProvider بقیه
+      // (بررسی پروفایل و دریافت سبد خرید) را انجام می‌دهد
+      login(session);
 
-      router.push("/login");
+      toast.success("ثبت‌نام انجام شد، خوش آمدید");
+
+      router.push("/");
     } catch (error) {
       toast.error(error.message || "ثبت‌نام ناموفق بود");
     }
