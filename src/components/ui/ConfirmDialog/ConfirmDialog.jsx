@@ -14,6 +14,8 @@ export default function ConfirmDialog({
   description,
   confirmText = "حذف",
   cancelText = "انصراف",
+  // متن دکمه‌ی تأیید حین انجام کار؛ پیش‌فرض همان رفتار قبلی برای حذف است
+  loadingText = "در حال حذف...",
   loading = false,
   onConfirm,
   onCancel,
@@ -74,7 +76,7 @@ export default function ConfirmDialog({
             disabled={loading}
             className="flex-1"
           >
-            {loading ? "در حال حذف..." : confirmText}
+            {loading ? loadingText : confirmText}
           </Button>
         </div>
       </div>

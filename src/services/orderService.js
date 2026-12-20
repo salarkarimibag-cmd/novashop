@@ -19,6 +19,13 @@ const orderService = {
       method: "GET",
     });
   },
+
+  // بک‌اند وضعیت را اتمیک عوض می‌کند و موجودی کالاها را برمی‌گرداند
+  cancelOrder: async (id) => {
+    return await apiClient(`/api/orders/${id}/cancel`, {
+      method: "PATCH",
+    });
+  },
 };
 
 export default orderService;
