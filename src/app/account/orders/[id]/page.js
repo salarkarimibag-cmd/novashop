@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import useOrderStore from "@/store/orderStore";
@@ -10,6 +10,7 @@ import OrderTimeline from "@/components/account/orders/OrderTimeline";
 import OrderStatus from "@/components/account/orders/OrderStatus";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import { CANCELLABLE_STATUSES, ORDER_STATUS } from "@/constants/orderStatus";
 import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
@@ -44,11 +45,65 @@ export default function OrderDetailPage() {
     }
   };
 
-  useEffect(() => {
-    if (id) {
-      fetchOrderById(id).catch(console.error);
-    }
+  // خطا همراه شناسه‌اش نگه داشته می‌شود؛ با رفتن به سفارش دیگر، خطای
+  // سفارش قبلی خودبه‌خود نادیده گرفته می‌شود و لازم نیست جایی ریست شود
+  const [loadError, setLoadError] = useState(null);
+
+  const loadOrder = useCallback(() => {
+    fetchOrderById(id).catch((error) => {
+      setLoadError({ id, status: error.status, message: error.message });
+    });
   }, [id, fetchOrderById]);
+
+  useEffect(() => {
+    if (id) loadOrder();
+  }, [id, loadOrder]);
+
+  const handleRetry = () => {
+    setLoadError(null);
+    loadOrder();
+  };
+
+  // بدون این بخش، اگر دریافت سفارش شکست بخورد (شناسه‌ی اشتباه، سفارشِ
+  // کاربر دیگر، قطعی سرور یا اینترنت)، صفحه برای همیشه اسکلتِ بارگذاری
+  // نشان می‌داد و کاربر هیچ راهی برای فهمیدن یا ادامه نداشت
+  if (loadError?.id === id) {
+    // 400 = شناسه با فرمت اشتباه، 404 = سفارش نیست یا مال این کاربر نیست؛
+    // تلاش دوباره فایده‌ای ندارد. بقیه (5xx یا قطعی شبکه) موقتی‌اند.
+    const notFound = loadError.status === 400 || loadError.status === 404;
+
+    // خطای شبکه (fetch) status ندارد و پیامش انگلیسی است ("Failed to
+    // fetch")؛ فقط پیام‌هایی که از بک‌اند آمده‌اند به کاربر نشان داده می‌شوند
+    const serverMessage = loadError.status ? loadError.message : null;
+
+    return (
+      <main className="min-h-screen bg-gray-50 px-4 py-10 dark:bg-gray-950">
+        <div className="mx-auto max-w-5xl rounded-2xl bg-white p-8 shadow dark:bg-gray-900">
+          <EmptyState
+            icon={notFound ? "🔍" : "⚠️"}
+            title={notFound ? "سفارش پیدا نشد" : "دریافت سفارش انجام نشد"}
+            description={
+              notFound
+                ? "این سفارش وجود ندارد یا به حساب شما تعلق ندارد."
+                : serverMessage || "اتصال به سرور برقرار نشد. دوباره تلاش کنید."
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                {!notFound && <Button onClick={handleRetry}>تلاش دوباره</Button>}
+
+                <Link
+                  href="/account/orders"
+                  className="rounded-xl border border-gray-200 px-5 py-3 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800"
+                >
+                  بازگشت به سفارش‌ها
+                </Link>
+              </div>
+            }
+          />
+        </div>
+      </main>
+    );
+  }
 
   // بدون این چک، رفتن از جزئیاتِ سفارش A به سفارش B، تا رسیدن پاسخِ
   // fetch جدید، سفارشِ قبلی را زیر شناسه‌ی جدید نشان می‌دهد
