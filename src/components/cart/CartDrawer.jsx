@@ -160,7 +160,7 @@ export default function CartDrawer({ open, onClose }) {
                 dark:bg-gray-900
               "
             >
-              <CartSummary />
+              <CartSummary onCheckout={onClose} />
 
               <Link
                 href="/cart"

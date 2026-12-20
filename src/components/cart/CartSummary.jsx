@@ -4,7 +4,7 @@ import useCartStore, { selectTotalQuantity } from "@/store/cartStore";
 import formatPrice from "@/lib/formatPrice";
 import Link from "next/link";
 
-export default function CartSummary() {
+export default function CartSummary({ onCheckout }) {
   const totalPrice = useCartStore((state) => state.totalPrice);
 
   const totalItems = useCartStore(selectTotalQuantity);
@@ -60,6 +60,7 @@ export default function CartSummary() {
 
       <Link
         href="/checkout"
+        onClick={onCheckout}
         className="
           block
           w-full
