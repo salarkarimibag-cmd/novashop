@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { toast } from "sonner";
+import { notifyCartError } from "@/lib/loginRequired";
 import useCartStore from "@/store/cartStore";
 import useWishlistStore from "@/store/wishlistStore";
 import formatPrice from "@/lib/formatPrice";
@@ -26,7 +27,7 @@ export default function ProductCard({ product }) {
 
       toast.success("محصول به سبد خرید اضافه شد");
     } catch (error) {
-      toast.error(error.message || "خطا در افزودن به سبد");
+      notifyCartError(error, "خطا در افزودن به سبد");
     }
   };
 

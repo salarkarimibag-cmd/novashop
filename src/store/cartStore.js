@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 
 import cartService from "@/services/cartService";
 import useAuthStore from "@/store/authStore";
+import { LoginRequiredError } from "@/lib/loginRequired";
 
 const useCartStore = create(
   persist(
@@ -78,6 +79,12 @@ const useCartStore = create(
       // افزودن محصول
       // =========================
       addItem: async (productId, quantity = 1) => {
+        // سبد مهمان وجود ندارد؛ بدون این چک درخواست بی‌توکن می‌رفت و
+        // کاربر فقط خطای فنی ۴۰۱ می‌دید
+        if (!useAuthStore.getState().token) {
+          throw new LoginRequiredError();
+        }
+
         try {
           set({
             loading: true,

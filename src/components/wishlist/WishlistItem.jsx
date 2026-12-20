@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
+import { notifyCartError } from "@/lib/loginRequired";
 
 import Button from "@/components/ui/Button";
 
@@ -30,7 +31,7 @@ export default function WishlistItem({ item }) {
         description: item.title,
       });
     } catch (error) {
-      toast.error(error.message || "خطا در افزودن به سبد خرید");
+      notifyCartError(error, "خطا در افزودن به سبد خرید");
     }
   };
 
