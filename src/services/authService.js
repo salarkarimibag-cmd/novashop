@@ -6,33 +6,43 @@ function unwrap(response) {
   return response?.data ?? response;
 }
 
+// ورود و ثبت‌نام پاسخ یکسانی دارند ({ token, user })، پس هر دو از
+// همین تابع نشست می‌سازند
+function toSession(response) {
+  const payload = unwrap(response);
+
+  const session = {
+    user: payload?.user ?? null,
+    token: payload?.token ?? null,
+  };
+
+  // بدون توکن، ورود انجام نشده — پیام موفقیت نباید نمایش داده شود
+  if (!session.token) {
+    throw new Error("پاسخ سرور شامل توکن نبود");
+  }
+
+  return session;
+}
+
 const authService = {
   async login(credentials) {
-    const payload = unwrap(
+    return toSession(
       await apiClient("/api/auth/login", {
         method: "POST",
         body: JSON.stringify(credentials),
       }),
     );
-
-    const session = {
-      user: payload?.user ?? null,
-      token: payload?.token ?? null,
-    };
-
-    // بدون توکن، ورود انجام نشده — پیام موفقیت نباید نمایش داده شود
-    if (!session.token) {
-      throw new Error("پاسخ سرور شامل توکن نبود");
-    }
-
-    return session;
   },
 
+  // بک‌اند بعد از ثبت‌نام همان توکنِ ورود را برمی‌گرداند؛ با برگرداندن
+  // نشست، کاربر لازم نیست بلافاصله دوباره رمزش را برای ورود تایپ کند
   async register(data) {
-    return apiClient("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    return toSession(
+      await apiClient("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    );
   },
 
   async me() {
