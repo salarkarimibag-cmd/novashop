@@ -1,4 +1,4 @@
-import { Truck, ShieldCheck, CreditCard, Headset } from "lucide-react";
+import { Truck, ShieldCheck, Banknote, Headset } from "lucide-react";
 
 const features = [
   {
@@ -15,9 +15,11 @@ const features = [
   },
   {
     id: 3,
-    title: "پرداخت امن",
-    description: "پرداخت از طریق درگاه‌های معتبر",
-    icon: CreditCard,
+    // درگاه بانکی وصل نیست و بک‌اند پرداخت آنلاین را رد می‌کند؛ فقط
+    // چیزی نوشته می‌شود که سایت واقعاً ارائه می‌دهد
+    title: "پرداخت در محل",
+    description: "هزینه‌ی سفارش را هنگام تحویل کالا پرداخت می‌کنید.",
+    icon: Banknote,
   },
   {
     id: 4,
