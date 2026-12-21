@@ -1,10 +1,12 @@
 import { Truck, ShieldCheck, Banknote, Headset } from "lucide-react";
 
+import { FREE_SHIPPING_LABEL } from "@/constants/shipping";
+
 const features = [
   {
     id: 1,
     title: "ارسال رایگان",
-    description: "برای خریدهای بالای ۳ میلیون تومان",
+    description: `برای خریدهای بالای ${FREE_SHIPPING_LABEL}`,
     icon: Truck,
   },
   {

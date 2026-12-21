@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { FREE_SHIPPING_LABEL } from "@/constants/shipping";
+
 export default function HeroBanner() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:flex-col">
@@ -22,7 +24,7 @@ export default function HeroBanner() {
         <span className="text-sm font-medium text-red-600 dark:text-red-500">ارسال رایگان</span>
 
         <h3 className="mt-2 text-xl font-bold text-gray-900 dark:text-gray-100">
-          برای خرید بالای ۵۰۰ هزار تومان
+          برای خرید بالای {FREE_SHIPPING_LABEL}
         </h3>
 
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">به سراسر کشور</p>
