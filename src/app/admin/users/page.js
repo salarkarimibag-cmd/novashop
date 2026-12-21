@@ -10,11 +10,42 @@ import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import Pagination from "@/components/ui/Pagination/Pagination";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select/Select";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 import adminUserService from "@/services/adminUserService";
 import useAuthStore from "@/store/authStore";
 
 const PAGE_SIZE = 20;
+
+const ROLE_LABELS = { user: "کاربر", admin: "ادمین" };
+
+// متن دیالوگ تأیید برای هر تغییر. فعال‌کردن کاربر تأیید نمی‌خواهد چون
+// فقط دسترسی را برمی‌گرداند؛ بقیه دسترسی کسی را کم یا زیاد می‌کنند
+function getConfirmContent(change) {
+  const { user, type, value } = change;
+
+  if (type === "status") {
+    return {
+      title: "غیرفعال کردن کاربر",
+      description: `«${user.name}» دیگر نمی‌تواند وارد حساب خود شود تا وقتی دوباره فعالش کنید.`,
+      confirmText: "غیرفعال کن",
+    };
+  }
+
+  if (value === "admin") {
+    return {
+      title: "ادمین کردن کاربر",
+      description: `«${user.name}» به پنل مدیریت دسترسی کامل پیدا می‌کند: محصولات، سفارش‌ها و کاربران.`,
+      confirmText: "ادمین کن",
+    };
+  }
+
+  return {
+    title: "حذف دسترسی ادمین",
+    description: `نقش «${user.name}» به ${ROLE_LABELS[value]} تغییر می‌کند و دیگر به پنل مدیریت دسترسی ندارد.`,
+    confirmText: "تغییر نقش",
+  };
+}
 
 export default function AdminUsersPage() {
   const currentUserId = useAuthStore((state) => state.user?.id);
@@ -32,6 +63,9 @@ export default function AdminUsersPage() {
   // شناسه‌ی کاربری که الان درخواستِ وضعیت/نقشش در حال ارسال است — برای
   // غیرفعال‌کردن فقط دکمه/سلکتِ همان ردیف حین درخواست، نه کل جدول
   const [pendingUserId, setPendingUserId] = useState(null);
+
+  // تغییری که منتظر تأیید ادمین است: { user, type: "role" | "status", value }
+  const [pendingChange, setPendingChange] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -65,11 +99,39 @@ export default function AdminUsersPage() {
     };
   }, [page, retryToken]);
 
-  const handleToggleStatus = async (user) => {
+  // سلکت کنترل‌شده است (value={user.role})، پس تا وقتی تأیید نشود
+  // همان نقش قبلی را نشان می‌دهد و با «انصراف» چیزی عوض نمی‌شود
+  const requestRoleChange = (user, role) => {
+    if (role === user.role) return;
+    setPendingChange({ user, type: "role", value: role });
+  };
+
+  const requestToggleStatus = (user) => {
+    if (!user.isActive) {
+      updateStatus(user, true);
+      return;
+    }
+
+    setPendingChange({ user, type: "status", value: false });
+  };
+
+  const handleConfirmChange = async () => {
+    const { user, type, value } = pendingChange;
+
+    if (type === "role") {
+      await updateRole(user, value);
+    } else {
+      await updateStatus(user, value);
+    }
+
+    setPendingChange(null);
+  };
+
+  const updateStatus = async (user, isActive) => {
     setPendingUserId(user._id);
 
     try {
-      const result = await adminUserService.updateStatus(user._id, !user.isActive);
+      const result = await adminUserService.updateStatus(user._id, isActive);
 
       toast.success(result.message);
 
@@ -85,9 +147,7 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleRoleChange = async (user, role) => {
-    if (role === user.role) return;
-
+  const updateRole = async (user, role) => {
     setPendingUserId(user._id);
 
     try {
@@ -188,7 +248,7 @@ export default function AdminUsersPage() {
                         <Select
                           value={user.role}
                           disabled={isSelf || isPending}
-                          onChange={(event) => handleRoleChange(user, event.target.value)}
+                          onChange={(event) => requestRoleChange(user, event.target.value)}
                           className="!w-auto !px-3 !py-1.5 text-sm"
                         >
                           <option value="user">کاربر</option>
@@ -206,7 +266,7 @@ export default function AdminUsersPage() {
                             variant="outline"
                             className="!px-3 !py-1.5 text-xs"
                             disabled={isSelf || isPending}
-                            onClick={() => handleToggleStatus(user)}
+                            onClick={() => requestToggleStatus(user)}
                           >
                             {user.isActive ? "غیرفعال کن" : "فعال کن"}
                           </Button>
@@ -222,6 +282,15 @@ export default function AdminUsersPage() {
           <Pagination currentPage={page} totalPages={pages} onPageChange={setPage} />
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingChange)}
+        {...(pendingChange ? getConfirmContent(pendingChange) : {})}
+        loadingText="در حال انجام..."
+        loading={Boolean(pendingChange) && pendingUserId === pendingChange.user._id}
+        onConfirm={handleConfirmChange}
+        onCancel={() => setPendingChange(null)}
+      />
     </div>
   );
 }
