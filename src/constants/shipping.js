@@ -11,6 +11,20 @@ export const FREE_SHIPPING_THRESHOLD = 5000000;
 
 export const FLAT_SHIPPING_COST = 150000;
 
+// آستانه به‌صورت متن کوتاه («۵ میلیون تومان») برای بنر و تبلیغات؛
+// از همان عدد بالا ساخته می‌شود تا متن تبلیغ با فاکتور یکی بماند.
+function formatShortToman(amount) {
+  if (amount % 1_000_000 === 0) {
+    return `${(amount / 1_000_000).toLocaleString("fa-IR")} میلیون تومان`;
+  }
+  if (amount % 1_000 === 0) {
+    return `${(amount / 1_000).toLocaleString("fa-IR")} هزار تومان`;
+  }
+  return `${amount.toLocaleString("fa-IR")} تومان`;
+}
+
+export const FREE_SHIPPING_LABEL = formatShortToman(FREE_SHIPPING_THRESHOLD);
+
 export function getShippingCost(subtotal) {
   return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_COST;
 }
