@@ -155,9 +155,17 @@ Formik + Yup. Schemas live in `src/validations/` (`loginSchema`, `registerSchema
   street line. Orders reference it as `order.address` (populated), never `order.shippingAddress`.
 - Shipping has exactly one method. The backend prices it as a flat 150,000, free over
   5,000,000, and has no `shippingMethod` concept at all — not in the order validation schema
-  and not in the Mongoose model. `getShippingCost` in `src/constants/shipping.js` mirrors that
-  formula and must stay in sync with `order.service.js` on the backend. Don't reintroduce
-  per-method shipping prices in the UI without adding backend support first.
+  and not in the Mongoose model. Don't reintroduce per-method shipping prices in the UI
+  without adding backend support first.
+- **Checkout amounts come from the server, never from a formula in the frontend.** Every cart
+  response carries `totalPrice`, `shippingCost`, `payable` and `amountToFreeShipping`,
+  computed by the backend with the same `getShippingCost()` that prices the order.
+  `cartStore` keeps them (`pickTotals`/`EMPTY_TOTALS`), and checkout only displays them, so
+  the amount shown is the amount invoiced. `null` means "not received yet" (e.g. a cart
+  persisted before these fields existed), **not** free: render it with
+  `formatShippingCost()`, which shows "—", and never through `formatPrice`, which turns
+  `null` into "0 تومان". The only remaining copy is `FREE_SHIPPING_THRESHOLD` in
+  `src/constants/shipping.js`, used for the banner text alone.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -7,6 +7,12 @@ export default function useCart() {
 
   const totalPrice = useCartStore((state) => state.totalPrice);
 
+  const shippingCost = useCartStore((state) => state.shippingCost);
+
+  const payable = useCartStore((state) => state.payable);
+
+  const amountToFreeShipping = useCartStore((state) => state.amountToFreeShipping);
+
   const addItem = useCartStore((state) => state.addItem);
 
   const removeItem = useCartStore((state) => state.removeItem);
@@ -35,5 +41,8 @@ export default function useCart() {
 
     totalQuantity,
     totalPrice,
+    shippingCost,
+    payable,
+    amountToFreeShipping,
   };
 }

@@ -4,26 +4,14 @@ import { Truck } from "lucide-react";
 
 import useCart from "@/hooks/useCart";
 import formatPrice from "@/lib/formatPrice";
-import {
-  FREE_SHIPPING_THRESHOLD,
-  FLAT_SHIPPING_COST,
-  getShippingCost,
-} from "@/constants/shipping";
+import formatShippingCost from "@/lib/formatShippingCost";
 
 // فروشگاه فقط یک روش ارسال دارد، پس اینجا چیزی برای انتخاب کردن نیست.
-// این بخش صرفاً هزینه‌ی واقعیِ همین سفارش را توضیح می‌دهد؛ همان عددی که
-// در «خلاصه سفارش» می‌آید و بک‌اند هم دقیقاً همان را حساب می‌کند.
+// این بخش صرفاً هزینه‌ی واقعیِ همین سفارش را توضیح می‌دهد. هر دو عدد را
+// سرور همراه سبد خرید می‌فرستد، با همان فرمولی که سفارش را می‌سازد؛ پس
+// با «خلاصه سفارش» و فاکتور یکی است.
 export default function ShippingInfo() {
-  const { items } = useCart();
-
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
-
-  const shippingCost = getShippingCost(subtotal);
-
-  const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
+  const { shippingCost, amountToFreeShipping } = useCart();
 
   return (
     <div>
@@ -40,20 +28,19 @@ export default function ShippingInfo() {
           </div>
         </div>
 
-        <span className="font-bold">
-          {shippingCost === 0 ? "رایگان" : formatPrice(shippingCost)}
-        </span>
+        <span className="font-bold">{formatShippingCost(shippingCost)}</span>
       </div>
 
-      <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-        {shippingCost === 0
-          ? `ارسال این سفارش رایگان است، چون مبلغ خرید از ${formatPrice(
-              FREE_SHIPPING_THRESHOLD,
-            )} بیشتر شده است.`
-          : `هزینه ارسال ${formatPrice(
-              FLAT_SHIPPING_COST,
-            )} است. با ${formatPrice(remaining)} خرید بیشتر، ارسال رایگان می‌شود.`}
-      </p>
+      {/* تا وقتی سرور جواب نداده، توضیحی نمی‌دهیم که ممکن است غلط باشد */}
+      {shippingCost !== null && (
+        <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+          {shippingCost === 0
+            ? "ارسال این سفارش رایگان است."
+            : `هزینه ارسال ${formatPrice(
+                shippingCost,
+              )} است. با ${formatPrice(amountToFreeShipping)} خرید بیشتر، ارسال رایگان می‌شود.`}
+        </p>
+      )}
     </div>
   );
 }
