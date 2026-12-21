@@ -1,4 +1,4 @@
-import { ShieldCheck, Truck, Headset, CreditCard } from "lucide-react";
+import { ShieldCheck, Truck, Headset, Banknote } from "lucide-react";
 import Container from "@/components/common/Container";
 
 export const metadata = {
@@ -21,9 +21,10 @@ const values = [
   },
   {
     id: 3,
-    title: "پرداخت امن",
-    description: "پرداخت از طریق درگاه‌های معتبر و رمزنگاری‌شده.",
-    icon: CreditCard,
+    // هم‌راستا با data/features.js: تا وصل شدن درگاه، فقط پرداخت در محل
+    title: "پرداخت در محل",
+    description: "هزینه‌ی سفارش را هنگام تحویل کالا پرداخت می‌کنید.",
+    icon: Banknote,
   },
   {
     id: 4,
