@@ -1,7 +1,6 @@
 import Newsletter from "./Newsletter";
 import FooterLinks from "./FooterLinks";
 import SocialLinks from "./SocialLinks";
-import TrustBadges from "./TrustBadges";
 import BackToTop from "./BackToTop";
 import AppDownloadBar from "./AppDownloadBar";
 
@@ -18,8 +17,6 @@ export default function Footer() {
         <FooterLinks />
         <div className="my-10 border-t border-gray-700" />
         <SocialLinks />
-        <div className="my-10 border-t border-gray-700" />
-        <TrustBadges />
         <p className="mt-8 text-center text-sm text-gray-400">
           © {new Date().getFullYear()} نوا‌شاپ. تمامی حقوق محفوظ است.
         </p>
