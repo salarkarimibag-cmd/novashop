@@ -39,3 +39,13 @@ export const ORDER_STATUS = {
 // همان CANCELLABLE_STATUSES در order.repository.js بک‌اند: بعد از ارسال،
 // لغو دیگر معنا ندارد. دکمه‌ی لغو فقط برای این وضعیت‌ها نشان داده می‌شود.
 export const CANCELLABLE_STATUSES = ["pending", "processing"];
+
+// مرحله‌ی بعدی سفارش در پنل ادمین؛ برعکسِ REQUIRED_STATUS در
+// src/utils/orderStatus.js بک‌اند. قانون واقعی را بک‌اند اعمال می‌کند؛
+// اینجا فقط تعیین می‌کند کدام دکمه نشان داده شود. وضعیتی که اینجا نیست
+// (delivered و cancelled) مرحله‌ی بعد ندارد.
+export const NEXT_STATUS = {
+  pending: { status: "processing", action: "شروع آماده‌سازی" },
+  processing: { status: "shipped", action: "ثبت ارسال" },
+  shipped: { status: "delivered", action: "ثبت تحویل" },
+};

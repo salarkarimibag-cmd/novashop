@@ -157,6 +157,11 @@ Formik + Yup. Schemas live in `src/validations/` (`loginSchema`, `registerSchema
   5,000,000, and has no `shippingMethod` concept at all — not in the order validation schema
   and not in the Mongoose model. Don't reintroduce per-method shipping prices in the UI
   without adding backend support first.
+- **Admin orders** (`/admin/orders`) go through `adminOrderService`, never `orderService`, which
+  only touches the caller's own orders. `NEXT_STATUS` in `src/constants/orderStatus.js` decides
+  which step button a row shows and mirrors `REQUIRED_STATUS` on the backend, which enforces the
+  rule. The page refetches after every action, failed ones included: the order may have left the
+  current filter, or the customer may have cancelled it meanwhile.
 - **Checkout amounts come from the server, never from a formula in the frontend.** Every cart
   response carries `totalPrice`, `shippingCost`, `payable` and `amountToFreeShipping`,
   computed by the backend with the same `getShippingCost()` that prices the order.
