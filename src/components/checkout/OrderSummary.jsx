@@ -9,15 +9,17 @@ import useCart from "@/hooks/useCart";
 import useCheckoutStore from "@/store/checkoutStore";
 import useOrderStore from "@/store/orderStore";
 import useAddressStore from "@/store/addressStore";
-import { getShippingCost } from "@/constants/shipping";
 import formatPrice from "@/lib/formatPrice";
+import formatShippingCost from "@/lib/formatShippingCost";
 
 export default function OrderSummary() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
 
-  const { items, totalQuantity, resetCart } = useCart();
+  // همه‌ی مبلغ‌ها را سرور حساب کرده، با همان فرمولی که سفارش را می‌سازد؛
+  // پس «مبلغ قابل پرداخت» اینجا همان مبلغ فاکتور است.
+  const { items, totalQuantity, totalPrice, shippingCost, payable, resetCart } = useCart();
 
   const paymentMethod = useCheckoutStore((state) => state.paymentMethod);
 
@@ -31,16 +33,8 @@ export default function OrderSummary() {
       state.addresses.find((address) => address.isDefault),
   );
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
-
-  const shippingCost = getShippingCost(subtotal);
-
+  // بک‌اند هنوز تخفیف ندارد (discount سفارش همیشه صفر است)
   const discount = 0;
-
-  const total = subtotal + shippingCost - discount;
 
   const handleSubmitOrder = async () => {
     if (loading) return;
@@ -98,13 +92,13 @@ export default function OrderSummary() {
         <div className="flex justify-between">
           <span>جمع خرید</span>
 
-          <span>{formatPrice(subtotal)}</span>
+          <span>{formatPrice(totalPrice)}</span>
         </div>
 
         <div className="flex justify-between">
           <span>هزینه ارسال</span>
 
-          <span>{shippingCost === 0 ? "رایگان" : formatPrice(shippingCost)}</span>
+          <span>{formatShippingCost(shippingCost)}</span>
         </div>
 
         <div className="flex justify-between">
@@ -118,7 +112,7 @@ export default function OrderSummary() {
         <div className="flex justify-between text-lg font-bold">
           <span>مبلغ قابل پرداخت</span>
 
-          <span>{formatPrice(total)}</span>
+          <span>{payable === null ? "—" : formatPrice(payable)}</span>
         </div>
       </div>
 

@@ -7,13 +7,33 @@ import cartService from "@/services/cartService";
 import useAuthStore from "@/store/authStore";
 import { LoginRequiredError } from "@/lib/loginRequired";
 
+// مبلغ‌هایی که سرور برای سبد حساب می‌کند و فرانت فقط نمایششان می‌دهد.
+// هزینه‌ی ارسال و مبلغ قابل پرداخت عمداً اینجا حساب نمی‌شوند: سرور همان
+// فرمولی را به کار می‌برد که موقع ثبت سفارش به کار می‌برد، پس checkout
+// همان مبلغی را نشان می‌دهد که فاکتور می‌گیرد.
+//
+// null یعنی «هنوز از سرور نیامده» (مثلاً سبدی که پیش از این تغییر در
+// localStorage ذخیره شده)، نه صفر؛ صفر برای هزینه‌ی ارسال یعنی «رایگان».
+const EMPTY_TOTALS = {
+  totalPrice: 0,
+  shippingCost: null,
+  payable: null,
+  amountToFreeShipping: null,
+};
+
+const pickTotals = (cart) => ({
+  totalPrice: cart?.totalPrice ?? EMPTY_TOTALS.totalPrice,
+  shippingCost: cart?.shippingCost ?? EMPTY_TOTALS.shippingCost,
+  payable: cart?.payable ?? EMPTY_TOTALS.payable,
+  amountToFreeShipping: cart?.amountToFreeShipping ?? EMPTY_TOTALS.amountToFreeShipping,
+});
+
 const useCartStore = create(
   persist(
     (set, get) => ({
       items: [],
 
-      // برخلاف تعداد کالاها، این مقدار را سرور حساب می‌کند
-      totalPrice: 0,
+      ...EMPTY_TOTALS,
 
       loading: false,
 
@@ -31,7 +51,7 @@ const useCartStore = create(
         set({
           items,
 
-          totalPrice: cart?.totalPrice || 0,
+          ...pickTotals(cart),
         });
       },
 
@@ -170,7 +190,7 @@ const useCartStore = create(
           set({
             items: [],
 
-            totalPrice: 0,
+            ...EMPTY_TOTALS,
           });
         } catch (error) {
           set({
@@ -188,7 +208,7 @@ const useCartStore = create(
         set({
           items: [],
 
-          totalPrice: 0,
+          ...EMPTY_TOTALS,
 
           error: null,
         });
@@ -209,7 +229,7 @@ const useCartStore = create(
       // فقط داده‌ی واقعی سبد ذخیره می‌شود، نه وضعیت موقتِ درخواست‌ها
       partialize: (state) => ({
         items: state.items,
-        totalPrice: state.totalPrice,
+        ...pickTotals(state),
       }),
 
       // partialize فقط جلوی *نوشتنِ* فیلدهای موقت را می‌گیرد؛ کاربرهایی که
@@ -219,7 +239,7 @@ const useCartStore = create(
       merge: (persistedState, currentState) => ({
         ...currentState,
         items: persistedState?.items ?? currentState.items,
-        totalPrice: persistedState?.totalPrice ?? currentState.totalPrice,
+        ...pickTotals(persistedState),
       }),
     },
   ),
