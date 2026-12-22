@@ -13,6 +13,10 @@ export default function useCart() {
 
   const amountToFreeShipping = useCartStore((state) => state.amountToFreeShipping);
 
+  const error = useCartStore((state) => state.error);
+
+  const fetchCart = useCartStore((state) => state.fetchCart);
+
   const addItem = useCartStore((state) => state.addItem);
 
   const removeItem = useCartStore((state) => state.removeItem);
@@ -30,7 +34,9 @@ export default function useCart() {
 
   return {
     items,
+    error,
 
+    fetchCart,
     addItem,
     removeItem,
 

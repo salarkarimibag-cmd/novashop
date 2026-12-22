@@ -19,7 +19,20 @@ export default function OrderSummary() {
 
   // همه‌ی مبلغ‌ها را سرور حساب کرده، با همان فرمولی که سفارش را می‌سازد؛
   // پس «مبلغ قابل پرداخت» اینجا همان مبلغ فاکتور است.
-  const { items, totalQuantity, totalPrice, shippingCost, payable, resetCart } = useCart();
+  const {
+    items,
+    totalQuantity,
+    totalPrice,
+    shippingCost,
+    payable,
+    error: cartError,
+    fetchCart,
+    resetCart,
+  } = useCart();
+
+  // null یعنی مبلغ هنوز از سرور نیامده؛ مشتری نباید سفارشی ثبت کند که
+  // مبلغش را ندیده است
+  const amountReady = payable !== null;
 
   const paymentMethod = useCheckoutStore((state) => state.paymentMethod);
 
@@ -112,13 +125,30 @@ export default function OrderSummary() {
         <div className="flex justify-between text-lg font-bold">
           <span>مبلغ قابل پرداخت</span>
 
-          <span>{payable === null ? "—" : formatPrice(payable)}</span>
+          <span>{amountReady ? formatPrice(payable) : "—"}</span>
         </div>
       </div>
 
+      {!amountReady && cartError && (
+        <div
+          role="alert"
+          className="mt-6 rounded-xl bg-red-50 p-3 text-center text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400"
+        >
+          <p>مبلغ سفارش دریافت نشد.</p>
+
+          <button
+            type="button"
+            onClick={fetchCart}
+            className="mt-1 font-semibold underline"
+          >
+            تلاش دوباره
+          </button>
+        </div>
+      )}
+
       <Button
         onClick={handleSubmitOrder}
-        disabled={loading}
+        disabled={loading || !amountReady}
         className="mt-6 w-full"
       >
         {loading ? "در حال ثبت..." : "ثبت سفارش نهایی"}

@@ -169,7 +169,8 @@ Formik + Yup. Schemas live in `src/validations/` (`loginSchema`, `registerSchema
   the amount shown is the amount invoiced. `null` means "not received yet" (e.g. a cart
   persisted before these fields existed), **not** free: render it with
   `formatShippingCost()`, which shows "—", and never through `formatPrice`, which turns
-  `null` into "0 تومان". The only remaining copy is `FREE_SHIPPING_THRESHOLD` in
+  `null` into "0 تومان". The submit button stays disabled while `payable` is `null`, and
+  `OrderSummary` offers a retry if the cart request failed. The only remaining copy is `FREE_SHIPPING_THRESHOLD` in
   `src/constants/shipping.js`, used for the banner text alone.
 
 <!-- BEGIN:nextjs-agent-rules -->

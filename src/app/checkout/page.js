@@ -41,8 +41,13 @@ export default function CheckoutPage() {
 
     const store = useCartStore.getState();
 
-    // فقط اگر Cart نداریم دریافت کن
-    if (store.items.length === 0 && !store.isFetching) {
+    // اگر سبد یا مبلغش را نداریم، دریافت کن. payable برای سبدی null است
+    // که پیش از اضافه شدن این فیلد در localStorage ذخیره شده؛ بدون آن
+    // دکمه‌ی ثبت سفارش غیرفعال می‌ماند، پس نباید به واکشی AuthProvider
+    // تکیه کرد که اگر اعتبارسنجی توکن خطا بدهد اصلاً اجرا نمی‌شود.
+    const needsCart = store.items.length === 0 || store.payable === null;
+
+    if (needsCart && !store.isFetching) {
       store.fetchCart();
     }
   }, [hydrated, fetchAddresses]);
