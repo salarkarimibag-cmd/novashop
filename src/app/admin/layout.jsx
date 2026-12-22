@@ -7,6 +7,7 @@ import AdminRoute from "@/components/auth/AdminRoute";
 
 const NAV_ITEMS = [
   { href: "/admin/products", label: "محصولات" },
+  { href: "/admin/orders", label: "سفارش‌ها" },
   { href: "/admin/users", label: "کاربران" },
 ];
 
