@@ -10,6 +10,7 @@ import {
   NEXT_STATUS,
   ORDER_STATUS,
 } from "@/constants/orderStatus";
+import { PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/payment";
 import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
 import formatShippingCost from "@/lib/formatShippingCost";
@@ -36,6 +37,7 @@ export default function OrderRow({ order, disabled, onAdvance, onCancel }) {
   const detailsId = useId();
 
   const next = NEXT_STATUS[order.status];
+  const payment = PAYMENT_STATUS[order.paymentStatus];
   const canCancel = CANCELLABLE_STATUSES.includes(order.status);
 
   // اگر حساب مشتری حذف شده باشد، populate در بک‌اند null برمی‌گرداند؛
@@ -142,6 +144,12 @@ export default function OrderRow({ order, disabled, onAdvance, onCancel }) {
                 <span>هزینه ارسال</span>
 
                 <span>{formatShippingCost(order.shippingCost)}</span>
+              </p>
+
+              <p className="mt-2 flex items-center justify-between gap-4">
+                <span>{PAYMENT_METHODS[order.paymentMethod]}</span>
+
+                <Badge variant={payment.variant}>{payment.title}</Badge>
               </p>
             </div>
 
