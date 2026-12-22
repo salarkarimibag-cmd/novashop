@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import { CANCELLABLE_STATUSES, ORDER_STATUS } from "@/constants/orderStatus";
+import { PAYMENT_METHODS } from "@/constants/payment";
 import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
 
@@ -127,8 +128,7 @@ export default function OrderDetailPage() {
 
   // بک‌اند فقط این دو مقدار را برای paymentMethod می‌پذیرد (enum روی مدل و
   // اسکیمای اعتبارسنجی سفارش)، پس هیچ سفارش واقعی مقدار سومی ندارد
-  const paymentTitle =
-    order.paymentMethod === "online" ? "پرداخت آنلاین" : "پرداخت در محل";
+  const paymentTitle = PAYMENT_METHODS[order.paymentMethod];
 
   // فاکتور باید همان چیزی را نشان دهد که سرور ثبت کرده، نه چیزی که
   // فرانت دوباره حساب می‌کند؛ وگرنه جمع روی صفحه با مبلغ پرداختی نمی‌خواند.
