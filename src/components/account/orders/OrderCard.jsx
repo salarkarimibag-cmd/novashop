@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
+import Badge from "@/components/ui/Badge/Badge";
 import { ORDER_STATUS } from "@/constants/orderStatus";
+import { PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/payment";
 import formatPrice from "@/lib/formatPrice";
 import formatAddress from "@/lib/formatAddress";
 
@@ -10,6 +12,8 @@ export default function OrderCard({ order }) {
   const status = order.status || "pending";
 
   const orderId = order._id;
+
+  const payment = PAYMENT_STATUS[order.paymentStatus];
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -137,6 +141,13 @@ export default function OrderCard({ order }) {
         <span>مبلغ نهایی</span>
 
         <span>{formatPrice(order.totalPrice)}</span>
+      </div>
+
+      {/* Payment */}
+      <div className="mt-3 flex items-center justify-between gap-4 text-sm">
+        <span>{PAYMENT_METHODS[order.paymentMethod]}</span>
+
+        <Badge variant={payment.variant}>{payment.title}</Badge>
       </div>
 
       {/* Address */}
