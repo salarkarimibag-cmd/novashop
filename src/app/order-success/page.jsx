@@ -141,7 +141,7 @@ function OrderSuccessContent() {
           </div>
 
           <div className="flex justify-between border-t border-gray-200 pt-4 font-bold dark:border-gray-700">
-            <span>مبلغ پرداختی</span>
+            <span>مبلغ نهایی</span>
 
             <span>{formatPrice(order.totalPrice || 0)}</span>
           </div>
