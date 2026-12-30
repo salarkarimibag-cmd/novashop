@@ -3,36 +3,39 @@
 // هرگز برنمی‌گرداند (مثل paid قبلی — وضعیت پرداخت فیلد جدای paymentStatus
 // است) فقط یک مرحله‌ی همیشه‌خالی در تایم‌لاین می‌سازد، و وضعیتی که اینجا
 // نباشد روی صفحه «نامشخص» نشان داده می‌شود.
+//
+// variant نام رنگ کامپوننت Badge است؛ پنل ادمین و صفحه‌های مشتری هر دو
+// رنگ را از همین‌جا می‌گیرند.
 export const ORDER_STATUS = {
   pending: {
     title: "ثبت سفارش",
     step: 1,
-    color: "yellow",
+    variant: "warning",
   },
 
   processing: {
     title: "آماده‌سازی کالا",
     step: 2,
-    color: "indigo",
+    variant: "primary",
   },
 
   shipped: {
     title: "ارسال شده",
     step: 3,
-    color: "purple",
+    variant: "new",
   },
 
   delivered: {
     title: "تحویل داده شد",
     step: 4,
-    color: "green",
+    variant: "success",
   },
 
   // مرحله‌ای از تایم‌لاین نیست (step ندارد)، یک پایان جایگزین است
   cancelled: {
     title: "لغو شده",
     step: null,
-    color: "red",
+    variant: "danger",
   },
 };
 

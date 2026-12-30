@@ -32,20 +32,12 @@ export default function OrderCard({ order }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span
-            className="
-              rounded-full
-              bg-yellow-100
-              px-4
-              py-2
-              text-sm
-              text-yellow-700
-              dark:bg-yellow-950/40
-              dark:text-yellow-400
-            "
+          <Badge
+            variant={ORDER_STATUS[status]?.variant}
+            className="!px-4 !py-2 !text-sm"
           >
             {ORDER_STATUS[status]?.title || "در انتظار بررسی"}
-          </span>
+          </Badge>
 
           <Link
             href={`/account/orders/${orderId}`}

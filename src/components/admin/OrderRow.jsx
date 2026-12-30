@@ -15,14 +15,6 @@ import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
 import formatShippingCost from "@/lib/formatShippingCost";
 
-const STATUS_BADGES = {
-  pending: "warning",
-  processing: "primary",
-  shipped: "new",
-  delivered: "success",
-  cancelled: "danger",
-};
-
 const formatDate = (date) =>
   new Date(date).toLocaleString("fa-IR", {
     dateStyle: "short",
@@ -73,7 +65,7 @@ export default function OrderRow({ order, disabled, onAdvance, onCancel }) {
         </td>
 
         <td className="py-3 pl-4">
-          <Badge variant={STATUS_BADGES[order.status]}>
+          <Badge variant={ORDER_STATUS[order.status]?.variant}>
             {ORDER_STATUS[order.status]?.title ?? "نامشخص"}
           </Badge>
         </td>
