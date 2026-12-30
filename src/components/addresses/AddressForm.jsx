@@ -13,19 +13,25 @@ import addressSchema from "@/validations/addressSchema";
 
 import useAddressStore from "@/store/addressStore";
 
-export default function AddressForm() {
+// بدون address آدرس تازه می‌سازد، و با آن همان آدرس را ویرایش می‌کند.
+// onClose بعد از ذخیره‌ی ویرایش یا انصراف صدا زده می‌شود.
+export default function AddressForm({ address, onClose }) {
+  const isEditing = Boolean(address);
+
   const addAddress = useAddressStore((state) => state.addAddress);
+
+  const updateAddress = useAddressStore((state) => state.updateAddress);
 
   const formik = useFormik({
     initialValues: {
-      fullName: "",
-      phone: "",
-      province: "",
-      city: "",
-      street: "",
-      plaque: "",
-      unit: "",
-      postalCode: "",
+      fullName: address?.fullName ?? "",
+      phone: address?.phone ?? "",
+      province: address?.province ?? "",
+      city: address?.city ?? "",
+      street: address?.street ?? "",
+      plaque: address?.plaque ?? "",
+      unit: address?.unit ?? "",
+      postalCode: address?.postalCode ?? "",
       isDefault: false,
     },
 
@@ -33,11 +39,19 @@ export default function AddressForm() {
 
     onSubmit: async (values, { resetForm }) => {
       try {
-        await addAddress(values);
+        if (isEditing) {
+          await updateAddress(address._id, values);
 
-        toast.success("آدرس با موفقیت ذخیره شد");
+          toast.success("آدرس ویرایش شد");
 
-        resetForm();
+          onClose();
+        } else {
+          await addAddress(values);
+
+          toast.success("آدرس با موفقیت ذخیره شد");
+
+          resetForm();
+        }
       } catch (error) {
         toast.error(error.message || "ذخیره آدرس انجام نشد");
       }
@@ -48,12 +62,16 @@ export default function AddressForm() {
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-6 text-xl font-bold">افزودن آدرس جدید</h2>
+      <h2 className="mb-6 text-xl font-bold">
+        {isEditing ? "ویرایش آدرس" : "افزودن آدرس جدید"}
+      </h2>
 
       <form onSubmit={formik.handleSubmit} className="space-y-5">
         <Input
           label="نام گیرنده"
           name="fullName"
+          // در موبایل فرم بالای فهرست است؛ فوکوس، صفحه را به آن می‌رساند
+          autoFocus={isEditing}
           value={formik.values.fullName}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
@@ -143,24 +161,44 @@ export default function AddressForm() {
           error={formik.touched.postalCode && formik.errors.postalCode}
         />
 
-        <label
-          htmlFor="isDefault"
-          className="flex cursor-pointer items-center gap-2 text-gray-900 dark:text-gray-100"
-        >
-          <input
-            type="checkbox"
-            id="isDefault"
-            name="isDefault"
-            checked={formik.values.isDefault}
-            onChange={formik.handleChange}
-            className="h-5 w-5 rounded border-gray-300 accent-black outline-none focus:ring-2 focus:ring-black dark:border-gray-700 dark:accent-white dark:focus:ring-white"
-          />
-          آدرس پیش‌فرض
-        </label>
+        {/* آدرس پیش‌فرض با ویرایش از پیش‌فرض بودن خارج نمی‌شود (قانون
+            بک‌اند)؛ برداشتن تیک هیچ اثری نداشت و گمراه‌کننده بود */}
+        {!address?.isDefault && (
+          <label
+            htmlFor="isDefault"
+            className="flex cursor-pointer items-center gap-2 text-gray-900 dark:text-gray-100"
+          >
+            <input
+              type="checkbox"
+              id="isDefault"
+              name="isDefault"
+              checked={formik.values.isDefault}
+              onChange={formik.handleChange}
+              className="h-5 w-5 rounded border-gray-300 accent-black outline-none focus:ring-2 focus:ring-black dark:border-gray-700 dark:accent-white dark:focus:ring-white"
+            />
+            آدرس پیش‌فرض
+          </label>
+        )}
 
         <Button type="submit" disabled={formik.isSubmitting} className="w-full">
-          {formik.isSubmitting ? "در حال ذخیره..." : "ذخیره آدرس"}
+          {formik.isSubmitting
+            ? "در حال ذخیره..."
+            : isEditing
+              ? "ذخیره تغییرات"
+              : "ذخیره آدرس"}
         </Button>
+
+        {isEditing && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={formik.isSubmitting}
+            onClick={onClose}
+            className="w-full"
+          >
+            انصراف
+          </Button>
+        )}
       </form>
     </div>
   );

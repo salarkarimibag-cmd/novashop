@@ -9,11 +9,11 @@ const withSelected = (addresses) => ({
     addresses.find((address) => address.isDefault) || addresses[0] || null,
 });
 
-// افزودن یا حذف یک آدرس ممکن است پیش‌فرضِ بقیه را هم روی سرور عوض کند، ولی
+// افزودن، ویرایش یا حذف یک آدرس ممکن است پیش‌فرضِ بقیه را هم روی سرور عوض کند، ولی
 // پاسخ فقط همان یک آدرس را دارد. پس فهرست از سرور گرفته می‌شود تا قانون
 // «کدام آدرس پیش‌فرض است» فقط در بک‌اند بماند.
 //
-// اگر این درخواست شکست بخورد، خطا پرتاب نمی‌شود: خود افزودن یا حذف انجام
+// اگر این درخواست شکست بخورد، خطا پرتاب نمی‌شود: خود تغییر انجام
 // شده و پیام «انجام نشد» غلط بود. در آن حالت fallback نمایش داده می‌شود.
 const loadAfterChange = async (fallback) => {
   try {
@@ -94,11 +94,19 @@ const useAddressStore = create(
       updateAddress: async (id, data) => {
         const response = await addressService.update(id, data);
 
-        set((state) => ({
-          addresses: state.addresses.map((address) =>
-            address._id === id ? response.data : address,
-          ),
-        }));
+        const updated = response.data;
+
+        const addresses = await loadAfterChange(
+          get().addresses.map((address) => {
+            if (address._id === id) return updated;
+
+            return updated.isDefault ? { ...address, isDefault: false } : address;
+          }),
+        );
+
+        set(withSelected(addresses));
+
+        return updated;
       },
 
       // بک‌اند مسیر جداگانه‌ای برای «پیش‌فرض کردن» ندارد؛ همان PUT آدرس را
