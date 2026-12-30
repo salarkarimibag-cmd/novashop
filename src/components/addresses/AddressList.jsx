@@ -10,7 +10,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import useAddressStore from "@/store/addressStore";
 import formatAddress from "@/lib/formatAddress";
 
-export default function AddressList() {
+export default function AddressList({ editingId, onEdit }) {
   const {
     addresses,
     loading,
@@ -130,6 +130,14 @@ export default function AddressList() {
                   انتخاب به عنوان پیش‌فرض
                 </Button>
               )}
+
+              <Button
+                variant="outline"
+                disabled={editingId === address._id}
+                onClick={() => onEdit(address._id)}
+              >
+                ویرایش
+              </Button>
 
               <Button
                 variant="danger"
