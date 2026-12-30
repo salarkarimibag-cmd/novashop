@@ -7,7 +7,6 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import useOrderStore from "@/store/orderStore";
 import OrderTimeline from "@/components/account/orders/OrderTimeline";
-import OrderStatus from "@/components/account/orders/OrderStatus";
 import Badge from "@/components/ui/Badge/Badge";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -307,14 +306,12 @@ export default function OrderDetailPage() {
                 variant={ORDER_STATUS[status]?.variant}
                 className="!px-3 !py-1 !text-sm"
               >
-                {ORDER_STATUS[status]?.title}
+                {ORDER_STATUS[status]?.title ?? "نامشخص"}
               </Badge>
 
               <div className="mt-5">
                 <OrderTimeline status={status} />
               </div>
-
-              <OrderStatus order={order} />
 
               {/* همان شرطی که بک‌اند اعمال می‌کند؛ بعد از ارسال، دکمه دیده نمی‌شود */}
               {CANCELLABLE_STATUSES.includes(status) && (
