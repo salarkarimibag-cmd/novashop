@@ -303,19 +303,12 @@ export default function OrderDetailPage() {
             >
               <h2 className="mb-5 font-bold">وضعیت سفارش</h2>
 
-              <span
-                className="
-                rounded-full
-                bg-yellow-100
-                px-3
-                py-1
-                text-sm
-                dark:bg-yellow-950/40
-                dark:text-yellow-400
-              "
+              <Badge
+                variant={ORDER_STATUS[status]?.variant}
+                className="!px-3 !py-1 !text-sm"
               >
                 {ORDER_STATUS[status]?.title}
-              </span>
+              </Badge>
 
               <div className="mt-5">
                 <OrderTimeline status={status} />
