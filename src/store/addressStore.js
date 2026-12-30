@@ -3,6 +3,30 @@ import { persist } from "zustand/middleware";
 
 import addressService from "@/services/addressService";
 
+const withSelected = (addresses) => ({
+  addresses,
+  selectedAddress:
+    addresses.find((address) => address.isDefault) || addresses[0] || null,
+});
+
+// افزودن یا حذف یک آدرس ممکن است پیش‌فرضِ بقیه را هم روی سرور عوض کند، ولی
+// پاسخ فقط همان یک آدرس را دارد. پس فهرست از سرور گرفته می‌شود تا قانون
+// «کدام آدرس پیش‌فرض است» فقط در بک‌اند بماند.
+//
+// اگر این درخواست شکست بخورد، خطا پرتاب نمی‌شود: خود افزودن یا حذف انجام
+// شده و پیام «انجام نشد» غلط بود. در آن حالت fallback نمایش داده می‌شود.
+const loadAfterChange = async (fallback) => {
+  try {
+    const response = await addressService.getAll();
+
+    return response.data;
+  } catch (error) {
+    console.error("REFRESH ADDRESSES ERROR:", error);
+
+    return fallback;
+  }
+};
+
 const useAddressStore = create(
   persist(
     (set, get) => ({
@@ -37,15 +61,7 @@ const useAddressStore = create(
         try {
           const response = await addressService.getAll();
 
-          const addresses = response.data;
-
-          set({
-            addresses,
-            selectedAddress:
-              addresses.find((address) => address.isDefault) ||
-              addresses[0] ||
-              null,
-          });
+          set(withSelected(response.data));
         } catch (error) {
           set({
             error: error.message || "دریافت آدرس‌ها انجام نشد",
@@ -65,9 +81,12 @@ const useAddressStore = create(
       addAddress: async (data) => {
         const response = await addressService.create(data);
 
-        set((state) => ({
-          addresses: [response.data, ...state.addresses],
-        }));
+        const addresses = await loadAfterChange([
+          response.data,
+          ...get().addresses,
+        ]);
+
+        set(withSelected(addresses));
 
         return response.data;
       },
@@ -115,9 +134,11 @@ const useAddressStore = create(
       removeAddress: async (id) => {
         await addressService.remove(id);
 
-        set((state) => ({
-          addresses: state.addresses.filter((address) => address._id !== id),
-        }));
+        const addresses = await loadAfterChange(
+          get().addresses.filter((address) => address._id !== id),
+        );
+
+        set(withSelected(addresses));
       },
 
       clearAddresses: () => {
