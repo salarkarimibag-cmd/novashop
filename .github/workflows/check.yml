@@ -1,0 +1,60 @@
+# هر PR و هر تغییر main را روی یک ماشین لینوکسی تمیز با eslint و
+# next build می‌سنجد. دو job جدا هستند تا همزمان اجرا شوند و معلوم باشد
+# کدام یکی خراب شده است.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# این اجرا فقط کد را می‌خواند؛ توکنش نباید بتواند چیزی در مخزن بنویسد
+permissions:
+  contents: read
+
+# با push جدید روی همان PR، اجرای قبلی دیگر ارزشی ندارد و لغو می‌شود.
+# اجراهای main لغو نمی‌شوند تا هر کامیت آن نتیجه‌ی خودش را داشته باشد.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # no-console در eslint.config.mjs فقط هشدار است؛ بدون این گزینه،
+      # console.log جامانده اینجا هم سبز رد می‌شد
+      - run: npm run lint -- --max-warnings 0
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    env:
+      # عمداً آدرسی که وجود ندارد: build نباید به بک‌اند واقعی وصل شود یا
+      # به روشن بودن آن وابسته باشد
+      NEXT_PUBLIC_API_URL: http://api.invalid
+      NEXT_TELEMETRY_DISABLED: 1
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build

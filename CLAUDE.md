@@ -30,6 +30,11 @@ npm run lint     # eslint (flat config, eslint-config-next/core-web-vitals)
 
 No test runner is configured in this project.
 
+`.github/workflows/check.yml` runs eslint and `next build` on Linux for every pull request and every
+push to `main`. Lint runs there with `--max-warnings 0`, so a leftover `console.log` fails the check.
+The build uses an API address that does not exist on purpose: `next build` must not need a running
+backend. If a new page breaks that, fetch its data at request time instead of adding a real address.
+
 ## Backend dependency
 
 This repo is **frontend only**. Every data path talks to a separate API server at
