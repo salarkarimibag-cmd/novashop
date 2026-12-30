@@ -8,11 +8,12 @@ import { toast } from "sonner";
 import useOrderStore from "@/store/orderStore";
 import OrderTimeline from "@/components/account/orders/OrderTimeline";
 import OrderStatus from "@/components/account/orders/OrderStatus";
+import Badge from "@/components/ui/Badge/Badge";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import { CANCELLABLE_STATUSES, ORDER_STATUS } from "@/constants/orderStatus";
-import { PAYMENT_METHODS } from "@/constants/payment";
+import { PAYMENT_METHODS, PAYMENT_STATUS } from "@/constants/payment";
 import formatAddress from "@/lib/formatAddress";
 import formatPrice from "@/lib/formatPrice";
 
@@ -129,6 +130,8 @@ export default function OrderDetailPage() {
   // بک‌اند فقط این دو مقدار را برای paymentMethod می‌پذیرد (enum روی مدل و
   // اسکیمای اعتبارسنجی سفارش)، پس هیچ سفارش واقعی مقدار سومی ندارد
   const paymentTitle = PAYMENT_METHODS[order.paymentMethod];
+
+  const payment = PAYMENT_STATUS[order.paymentStatus];
 
   // فاکتور باید همان چیزی را نشان دهد که سرور ثبت کرده، نه چیزی که
   // فرانت دوباره حساب می‌کند؛ وگرنه جمع روی صفحه با مبلغ پرداختی نمی‌خواند.
@@ -377,9 +380,13 @@ export default function OrderDetailPage() {
               dark:bg-gray-900
             "
             >
-              <h2 className="mb-4 font-bold">روش پرداخت</h2>
+              <h2 className="mb-4 font-bold">پرداخت</h2>
 
-              <p>{paymentTitle}</p>
+              <div className="flex items-center justify-between gap-4">
+                <span>{paymentTitle}</span>
+
+                <Badge variant={payment.variant}>{payment.title}</Badge>
+              </div>
             </div>
           </aside>
         </div>
