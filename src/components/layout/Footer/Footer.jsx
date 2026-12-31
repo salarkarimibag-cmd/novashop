@@ -21,7 +21,15 @@ export default function Footer() {
           © {new Date().getFullYear()} نوا‌شاپ. تمامی حقوق محفوظ است.
         </p>
         <p className="mt-2 text-center text-xs text-gray-500">
-          طراحی و توسعه توسط سالار کریمی
+          طراحی و توسعه توسط{" "}
+          <a
+            href="https://salarkarimi.vercel.app/fa"
+            target="_blank"
+            rel="noopener"
+            className="text-gray-300 underline underline-offset-4 transition hover:text-white"
+          >
+            سالار کریمی
+          </a>
         </p>
       </div>
     </footer>
