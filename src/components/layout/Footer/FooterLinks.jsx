@@ -44,11 +44,6 @@ export default function FooterLinks() {
 
         <ul className="space-y-3 text-gray-400">
           <li>
-            <a href="tel:09188337446" className="transition hover:text-white">
-              09188337446
-            </a>
-          </li>
-          <li>
             <a
               href="mailto:salarkarimi.bag@gmail.com"
               className="transition hover:text-white"

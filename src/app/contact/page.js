@@ -1,4 +1,4 @@
-import { Phone, Mail, MapPin } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import Container from "@/components/common/Container";
 
 export const metadata = {
@@ -9,20 +9,13 @@ export const metadata = {
 const contacts = [
   {
     id: 1,
-    title: "تلفن تماس",
-    value: "09188337446",
-    href: "tel:09188337446",
-    icon: Phone,
-  },
-  {
-    id: 2,
     title: "ایمیل",
     value: "info@novashop.ir",
     href: "mailto:info@novashop.ir",
     icon: Mail,
   },
   {
-    id: 3,
+    id: 2,
     title: "آدرس",
     value: "کرمانشاه, ایران",
     href: "https://maps.google.com/?q=کرمانشاه، ایران",
@@ -41,13 +34,13 @@ export default function ContactPage() {
           در ارتباط باشید.
         </p>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
           {contacts.map((contact) => (
             <a
               key={contact.id}
               href={contact.href}
-              target={contact.id === 3 ? "_blank" : undefined}
-              rel={contact.id === 3 ? "noopener noreferrer" : undefined}
+              target={contact.id === 2 ? "_blank" : undefined}
+              rel={contact.id === 2 ? "noopener noreferrer" : undefined}
               className="flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white p-6 text-center transition hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
             >
               <contact.icon size={32} className="text-indigo-600 dark:text-indigo-400" />
