@@ -23,6 +23,20 @@ const adminUserService = {
       body: JSON.stringify({ role }),
     });
   },
+
+  async createTemporaryPassword(id) {
+    const { temporaryPassword } = await apiClient(
+      `/api/auth/users/${id}/temporary-password`,
+      { method: "POST" },
+    );
+
+    // سرور این رمز را دیگر نشان نمی‌دهد؛ بدون آن، کار انجام‌شده حساب نمی‌شود
+    if (!temporaryPassword) {
+      throw new Error("پاسخ سرور شامل رمز موقت نبود");
+    }
+
+    return temporaryPassword;
+  },
 };
 
 export default adminUserService;

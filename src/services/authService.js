@@ -7,8 +7,8 @@ function unwrap(response) {
   return response?.data ?? response;
 }
 
-// ورود و ثبت‌نام پاسخ یکسانی دارند ({ token, user })، پس هر دو از
-// همین تابع نشست می‌سازند
+// ورود، ثبت‌نام و تغییر رمز پاسخ یکسانی دارند ({ token, user })، پس هر
+// سه از همین تابع نشست می‌سازند
 function toSession(response) {
   const payload = unwrap(response);
 
@@ -41,6 +41,16 @@ const authService = {
     return toSession(
       await apiClient("/api/auth/register", {
         method: "POST",
+        body: JSON.stringify(data),
+      }),
+    );
+  },
+
+  // توکن‌های قبلی با تغییر رمز باطل می‌شوند؛ نشست تازه باید جایشان را بگیرد
+  async changePassword(data) {
+    return toSession(
+      await apiClient("/api/auth/password", {
+        method: "PUT",
         body: JSON.stringify(data),
       }),
     );

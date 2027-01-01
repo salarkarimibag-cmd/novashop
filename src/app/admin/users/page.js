@@ -11,6 +11,7 @@ import Pagination from "@/components/ui/Pagination/Pagination";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select/Select";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import TemporaryPasswordCard from "@/components/admin/TemporaryPasswordCard";
 
 import adminUserService from "@/services/adminUserService";
 import useAuthStore from "@/store/authStore";
@@ -29,6 +30,14 @@ function getConfirmContent(change) {
       title: "غیرفعال کردن کاربر",
       description: `«${user.name}» دیگر نمی‌تواند وارد حساب خود شود تا وقتی دوباره فعالش کنید.`,
       confirmText: "غیرفعال کن",
+    };
+  }
+
+  if (type === "password") {
+    return {
+      title: "ساخت رمز موقت",
+      description: `رمز فعلی «${user.name}» از کار می‌افتد و از همه‌ی دستگاه‌ها خارج می‌شود. اول مطمئن شوید درخواست از خود اوست.`,
+      confirmText: "رمز موقت بساز",
     };
   }
 
@@ -64,8 +73,11 @@ export default function AdminUsersPage() {
   // غیرفعال‌کردن فقط دکمه/سلکتِ همان ردیف حین درخواست، نه کل جدول
   const [pendingUserId, setPendingUserId] = useState(null);
 
-  // تغییری که منتظر تأیید ادمین است: { user, type: "role" | "status", value }
+  // تغییری که منتظر تأیید ادمین است: { user, type: "role" | "status" | "password", value }
   const [pendingChange, setPendingChange] = useState(null);
+
+  // رمز موقتی که همین حالا ساخته شده: { userName, password }
+  const [temporaryPassword, setTemporaryPassword] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -120,6 +132,8 @@ export default function AdminUsersPage() {
 
     if (type === "role") {
       await updateRole(user, value);
+    } else if (type === "password") {
+      await createTemporaryPassword(user);
     } else {
       await updateStatus(user, value);
     }
@@ -167,9 +181,30 @@ export default function AdminUsersPage() {
     }
   };
 
+  const createTemporaryPassword = async (user) => {
+    setPendingUserId(user._id);
+
+    try {
+      const password = await adminUserService.createTemporaryPassword(user._id);
+
+      setTemporaryPassword({ userName: user.name, password });
+    } catch (err) {
+      toast.error(err.message || "ساخت رمز موقت انجام نشد");
+    } finally {
+      setPendingUserId(null);
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
       <h1 className="mb-6 text-2xl font-bold">مدیریت کاربران</h1>
+
+      {temporaryPassword && (
+        <TemporaryPasswordCard
+          {...temporaryPassword}
+          onClose={() => setTemporaryPassword(null)}
+        />
+      )}
 
       {loading && (
         <div className="py-16">
@@ -214,12 +249,13 @@ export default function AdminUsersPage() {
                   <th className="py-3 font-medium">شماره موبایل</th>
                   <th className="py-3 font-medium">نقش</th>
                   <th className="py-3 font-medium">وضعیت</th>
+                  <th className="py-3 pr-4 font-medium">رمز عبور</th>
                 </tr>
               </thead>
 
               <tbody>
                 {users.map((user) => {
-                  // ادمین نمی‌تواند روی ردیفِ خودش این دو عملیات را انجام
+                  // ادمین نمی‌تواند روی ردیفِ خودش این عملیات‌ها را انجام
                   // دهد — همان محدودیتی که بک‌اند (auth.service.js) هم
                   // اعمال می‌کند؛ اینجا فقط دکمه را از قبل غیرفعال نشان
                   // می‌دهیم تا کاربر با خطای ۴۰۰ از سرور مواجه نشود
@@ -271,6 +307,19 @@ export default function AdminUsersPage() {
                             {user.isActive ? "غیرفعال کن" : "فعال کن"}
                           </Button>
                         </div>
+                      </td>
+
+                      <td className="py-3 pr-4">
+                        <Button
+                          variant="outline"
+                          className="!px-3 !py-1.5 text-xs"
+                          disabled={isSelf || isPending}
+                          onClick={() =>
+                            setPendingChange({ user, type: "password" })
+                          }
+                        >
+                          رمز موقت
+                        </Button>
                       </td>
                     </tr>
                   );
