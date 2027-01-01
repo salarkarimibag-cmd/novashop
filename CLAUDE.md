@@ -167,6 +167,10 @@ Formik + Yup. Schemas live in `src/validations/` (`loginSchema`, `registerSchema
   which step button a row shows and mirrors `REQUIRED_STATUS` on the backend, which enforces the
   rule. The page refetches after every action, failed ones included: the order may have left the
   current filter, or the customer may have cancelled it meanwhile.
+- **Forgotten passwords** go through support: there is no SMS or email reset. An admin creates a
+  temporary password in `/admin/users`, and the server returns it only once. Changing or resetting a
+  password invalidates every older token, so `ChangePasswordForm` must store the session the server
+  returns (`authStore.login`), or the next request logs the user out.
 - **Checkout amounts come from the server, never from a formula in the frontend.** Every cart
   response carries `totalPrice`, `shippingCost`, `payable` and `amountToFreeShipping`,
   computed by the backend with the same `getShippingCost()` that prices the order.

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useFormik } from "formik";
 import loginSchema from "@/validations/loginSchema";
 import Input from "@/components/ui/Input";
@@ -34,6 +35,12 @@ export default function LoginForm({ onSubmit }) {
         onBlur={formik.handleBlur}
         error={formik.touched.password && formik.errors.password}
       />{" "}
+      <Link
+        href="/forgot-password"
+        className="block w-fit text-sm text-gray-500 hover:underline dark:text-gray-400"
+      >
+        رمز عبور را فراموش کرده‌اید؟
+      </Link>{" "}
       <Button type="submit" disabled={formik.isSubmitting} className="w-full">
         {" "}
         {formik.isSubmitting ? "در حال ورود..." : "ورود"}{" "}

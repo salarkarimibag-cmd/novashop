@@ -9,8 +9,8 @@ An online store front end built with Next.js, React and Tailwind CSS. It talks t
 ## Features
 
 - **Shopping:** product list with filtering by brand and category, sorting, product pages, cart and checkout
-- **Accounts:** sign-up, login and password reset; profile, saved addresses, wishlist and order history
-- **Admin:** pages to add, edit and manage products and users
+- **Accounts:** sign-up, login and password change; profile, saved addresses, wishlist and order history
+- **Admin:** pages to manage products, orders and users, including temporary passwords for users who forgot theirs
 - **Forms:** validated with Formik and Yup
 - **State:** Zustand stores for the cart, wishlist, auth, addresses, checkout and theme
 - **SEO:** sitemap, robots.txt and generated Open Graph images
